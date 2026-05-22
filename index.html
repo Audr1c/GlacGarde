@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GlaceGarde - Gestion de Congélateur Intelligent</title>
+  
+  <!-- Manifest PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Google Fonts - Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+  <div id="app" class="app-container">
+    
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-container">
+          <div class="logo-icon">❄️</div>
+          <h1 class="logo-text">GlaceGarde</h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <!-- Badge Mode Démo -->
+        <span id="demo-badge" class="badge badge-demo hide">Mode Démo</span>
+        
+        <!-- Bouton de notification -->
+        <button id="btn-notification" class="btn-icon" aria-label="Notifications" title="Activer les notifications">
+          <i data-lucide="bell"></i>
+          <span class="notification-dot hide"></span>
+        </button>
+        
+        <!-- Profile / Connexion -->
+        <div id="auth-section">
+          <button id="btn-login" class="btn btn-primary btn-sm">
+            <i data-lucide="log-in"></i> Connexion
+          </button>
+          <div id="user-profile" class="user-profile hide">
+            <img id="user-avatar" src="" alt="Avatar" referrerpolicy="no-referrer">
+            <div class="profile-dropdown hide">
+              <p id="user-name" class="dropdown-username"></p>
+              <p id="user-email" class="dropdown-email"></p>
+              <hr>
+              <button id="btn-logout" class="dropdown-item text-danger">
+                <i data-lucide="log-out"></i> Déconnexion
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="app-main">
+      
+      <!-- ÉCRAN DE SÉLECTION DU CONGÉLATEUR (Si non défini) -->
+      <section id="screen-setup" class="screen-section hide">
+        <div class="setup-card glass-panel">
+          <h2>Bienvenue sur GlaceGarde ❄️</h2>
+          <p class="subtitle">Pour commencer, créez ou rejoignez un espace congélateur partagé.</p>
+          
+          <div class="setup-tabs">
+            <button class="tab-btn active" data-setup-tab="join">Rejoindre</button>
+            <button class="tab-btn" data-setup-tab="create">Créer un nouveau</button>
+          </div>
+          
+          <!-- Rejoindre -->
+          <div id="setup-tab-join-content" class="setup-tab-content">
+            <div class="form-group">
+              <label for="join-code">Code d'invitation à 6 caractères</label>
+              <input type="text" id="join-code" placeholder="Ex: AX89P2" maxlength="6" class="form-control uppercase">
+            </div>
+            <button id="btn-join-freezer" class="btn btn-primary btn-block">
+              <i data-lucide="arrow-right"></i> Rejoindre le congélateur
+            </button>
+          </div>
+          
+          <!-- Créer -->
+          <div id="setup-tab-create-content" class="setup-tab-content hide">
+            <div class="form-group">
+              <label for="create-name">Nom de votre congélateur</label>
+              <input type="text" id="create-name" placeholder="Ex: Maison, Garage, Bureau" class="form-control">
+            </div>
+            <button id="btn-create-freezer" class="btn btn-success btn-block">
+              <i data-lucide="plus"></i> Créer le congélateur
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉCRAN PRINCIPAL : STOCK -->
+      <section id="screen-stock" class="screen-section">
+        <!-- Infos Espace Actuel -->
+        <div class="freezer-banner glass-panel">
+          <div class="banner-info">
+            <i data-lucide="snowflake" class="glow-icon"></i>
+            <div>
+              <h2 id="current-freezer-name">Mon Congélateur</h2>
+              <p id="current-freezer-members" class="member-count">1 membre connecté</p>
+            </div>
+          </div>
+          <button id="btn-share-freezer" class="btn btn-secondary btn-sm">
+            <i data-lucide="user-plus"></i> Inviter
+          </button>
+        </div>
+
+        <!-- Filtres & Recherche -->
+        <div class="search-filter-container">
+          <div class="search-box glass-panel">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="Rechercher un aliment...">
+            <button id="btn-clear-search" class="btn-clear hide">&times;</button>
+          </div>
+          
+          <!-- Défilement des catégories -->
+          <div class="categories-scroll" id="categories-filter-bar">
+            <button class="category-chip active" data-cat="all">
+              <span class="chip-icon">🏷️</span> Tout
+            </button>
+            <button class="category-chip" data-cat="meat">
+              <span class="chip-icon">🥩</span> Viandes
+            </button>
+            <button class="category-chip" data-cat="fish">
+              <span class="chip-icon">🐟</span> Poissons
+            </button>
+            <button class="category-chip" data-cat="vegetables">
+              <span class="chip-icon">🥦</span> Légumes
+            </button>
+            <button class="category-chip" data-cat="meals">
+              <span class="chip-icon">🍲</span> Plats cuisinés
+            </button>
+            <button class="category-chip" data-cat="bakery">
+              <span class="chip-icon">🥖</span> Boulangerie
+            </button>
+            <button class="category-chip" data-cat="desserts">
+              <span class="chip-icon">🍦</span> Desserts / Fruits
+            </button>
+            <button class="category-chip" data-cat="other">
+              <span class="chip-icon">📦</span> Autres
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste d'aliments -->
+        <div id="stock-container" class="stock-grid">
+          <!-- Les cartes d'aliments seront injectées ici par JS -->
+          <div class="empty-state">
+            <div class="empty-icon">❄️</div>
+            <h3>Votre congélateur est vide</h3>
+            <p>Ajoutez des aliments à l'aide du bouton + ci-dessous.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉCRAN PARTAGE / MEMBRES -->
+      <section id="screen-share" class="screen-section hide">
+        <div class="glass-panel pad-lg">
+          <h2>Espace Partagé 👥</h2>
+          <p class="subtitle">Synchronisez votre stock en temps réel avec votre famille ou colocataires.</p>
+          
+          <div class="invite-code-box">
+            <span class="label">Code de partage unique</span>
+            <div class="code-display-row">
+              <span id="share-code-value">------</span>
+              <button id="btn-copy-code" class="btn btn-secondary btn-icon-only" title="Copier le code">
+                <i data-lucide="copy"></i>
+              </button>
+            </div>
+            <p class="help-text">Partagez ce code avec les autres membres pour qu'ils rejoignent cet espace.</p>
+          </div>
+
+          <hr class="divider">
+
+          <div class="email-invite-box">
+            <h3>Inviter par E-mail</h3>
+            <div class="form-row">
+              <input type="email" id="invite-email" placeholder="adresse@email.com" class="form-control">
+              <button id="btn-send-email-invite" class="btn btn-primary">Inviter</button>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <h3>Membres de cet espace</h3>
+          <ul id="members-list" class="members-list">
+            <!-- Injecté par JS -->
+          </ul>
+
+          <div class="action-footer">
+            <button id="btn-leave-freezer" class="btn btn-danger btn-block btn-sm">
+              <i data-lucide="log-out"></i> Quitter cet espace
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÉCRAN CONFIGURATION / PARAMÈTRES -->
+      <section id="screen-settings" class="screen-section hide">
+        <div class="glass-panel pad-lg">
+          <h2>Configuration & Paramètres ⚙️</h2>
+          <p class="subtitle">Configurez votre base Firebase pour synchroniser à plusieurs.</p>
+          
+          <div class="settings-card">
+            <h3>Configuration Firebase</h3>
+            <p class="help-text">Pour activer la synchronisation à plusieurs comptes en temps réel, collez la configuration Firebase obtenue sur la console Firebase.</p>
+            
+            <div class="form-group">
+              <label for="firebase-config-json">Firebase Config JSON</label>
+              <textarea id="firebase-config-json" rows="8" class="form-control code-font" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+            </div>
+            
+            <div class="btn-group-row">
+              <button id="btn-save-config" class="btn btn-success">Enregistrer & Connecter</button>
+              <button id="btn-reset-demo" class="btn btn-secondary">Retour en Mode Démo Local</button>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <div class="settings-card">
+            <h3>Système de Notifications</h3>
+            <div class="toggle-control">
+              <div>
+                <h4>Notifications de péremption</h4>
+                <p class="help-text">Recevoir des rappels Web Push 1 mois avant la date de péremption des aliments.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-push-notifications">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="app-version text-center">
+            <p>GlaceGarde v1.0.0 (PWA)</p>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+
+    <!-- FLOATING ACTION BUTTON (Ajouter un aliment) -->
+    <button id="fab-add-item" class="fab-btn" aria-label="Ajouter un aliment">
+      <i data-lucide="plus"></i>
+    </button>
+
+    <!-- NAVIGATION BAR (Mobile First Bottom Nav) -->
+    <nav class="app-nav">
+      <button class="nav-item active" data-nav="stock">
+        <i data-lucide="snowflake"></i>
+        <span>Stock</span>
+      </button>
+      <button class="nav-item" data-nav="share">
+        <i data-lucide="users"></i>
+        <span>Partage</span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <i data-lucide="settings"></i>
+        <span>Paramètres</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALE D'AJOUT D'ALIMENT -->
+  <div id="modal-add-item" class="modal-overlay hide">
+    <div class="modal-content glass-panel animated-modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Ajouter un aliment</h2>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      
+      <form id="form-add-item">
+        <input type="hidden" id="edit-item-id" value="">
+        
+        <div class="form-group">
+          <label for="item-name">Nom de l'aliment *</label>
+          <input type="text" id="item-name" placeholder="Ex: Steak haché, Haricots verts, Glace..." required class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie *</label>
+          <div class="category-grid" id="modal-category-select">
+            <!-- Les catégories seront injectées par JS -->
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="item-quantity">Quantité initiale *</label>
+            <input type="number" id="item-quantity" value="1" min="0.1" step="any" required class="form-control">
+          </div>
+          <div class="form-group col-6">
+            <label for="item-unit">Unité</label>
+            <select id="item-unit" class="form-control">
+              <option value="pcs">Portions / Pcs</option>
+              <option value="g">Grammes (g)</option>
+              <option value="kg">Kilogrammes (kg)</option>
+              <option value="boites">Boîtes</option>
+              <option value="sacs">Sacs</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="item-expiry">Date de péremption estimée *</label>
+          <input type="date" id="item-expiry" required class="form-control">
+          <p class="help-text">Astuce: La conservation au congélateur est généralement recommandée pour 3 à 12 mois.</p>
+        </div>
+
+        <!-- Barre de consommation (seulement lors de la modification) -->
+        <div class="form-group id-edit-only hide" id="consumption-slider-group">
+          <div class="slider-label-row">
+            <label for="item-consumption">Quantité restante dans le congélateur</label>
+            <span id="consumption-value-badge">100%</span>
+          </div>
+          <div class="range-container">
+            <input type="range" id="item-consumption" min="0" max="100" step="25" value="100" class="range-slider">
+            <div class="range-ticks">
+              <span>0% (Vide)</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100% (Neuf)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Annuler</button>
+          <button type="submit" id="btn-submit-item" class="btn btn-primary">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION CONTAINER (Toast) -->
+  <div id="toast-container" class="toast-container"></div>
+  
+  <!-- Logique applicative -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

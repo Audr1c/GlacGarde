@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper : Vérifie si l'utilisateur est connecté
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Règles pour les utilisateurs (chacun ne peut lire/écrire que son profil)
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Règles pour les congélateurs (freezers)
+    match /freezers/{freezerId} {
+      // Tout utilisateur connecté peut créer un congélateur
+      allow create: if isAuthenticated();
+      
+      // Un membre du congélateur peut le lire
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.members;
+      
+      // Un utilisateur connecté peut modifier un congélateur s'il est déjà membre,
+      // ou s'il le rejoint en s'ajoutant aux membres (via le code d'invitation)
+      allow update: if isAuthenticated() && (
+        request.auth.uid in resource.data.members ||
+        (request.resource.data.members.hasAll([request.auth.uid]) && request.resource.data.inviteCode == resource.data.inviteCode)
+      );
+      
+      // Seul le propriétaire peut supprimer le congélateur
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Règles pour les aliments (items)
+    match /items/{itemId} {
+      // Autoriser la création si l'utilisateur est membre du congélateur associé
+      allow create: if isAuthenticated() && 
+        exists(/databases/$(database)/documents/freezers/$(request.resource.data.freezerId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/freezers/$(request.resource.data.freezerId)).data.members;
+      
+      // Autoriser la lecture, mise à jour ou suppression si l'utilisateur est membre du congélateur de l'aliment
+      allow read, update, delete: if isAuthenticated() && 
+        exists(/databases/$(database)/documents/freezers/$(resource.data.freezerId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/freezers/$(resource.data.freezerId)).data.members;
+    }
+  }
+}
