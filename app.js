@@ -302,6 +302,11 @@ async function loadFreezerData(freezerId) {
         
         // Charger les informations des membres
         loadMembersData(data.members);
+
+        // Rediriger vers l'écran de stock si nécessaire
+        if (state.currentScreen === 'setup' || state.currentScreen === 'stock') {
+          showScreen('stock');
+        }
       } else {
         showToast("Congélateur introuvable.", "danger");
         localStorage.removeItem('active_freezer_id');
@@ -355,7 +360,9 @@ async function loadFreezerData(freezerId) {
       checkUpcomingExpirations();
       
       document.getElementById('current-freezer-members').textContent = `${state.members.length} membres connectés`;
-      showScreen('stock');
+      if (state.currentScreen === 'setup' || state.currentScreen === 'stock') {
+        showScreen('stock');
+      }
     } else {
       localStorage.removeItem('active_freezer_id');
       state.activeFreezerId = null;
