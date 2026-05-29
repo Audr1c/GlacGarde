@@ -3,7 +3,7 @@
  * Permet le fonctionnement hors-ligne (cache) et la gestion Push
  * ------------------------------------------------------------- */
 
-const CACHE_NAME = 'glacegarde-v1';
+const CACHE_NAME = 'glacegarde-v0.0.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
